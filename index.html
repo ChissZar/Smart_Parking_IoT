@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Quản Lý Bãi Xe Thông Minh</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* =========================================
+           CSS CƠ BẢN & MÀN HÌNH ĐĂNG NHẬP
+           ========================================= */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .btn-login, .btn-logout {
+            background-color: #1e3c72;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-login:hover, .btn-logout:hover {
+            background-color: #2a5298;
+        }
+
+        .btn-logout {
+            background-color: #dc3545; /* Màu đỏ cho nút đăng xuất */
+        }
+        
+        .btn-logout:hover {
+            background-color: #c82333;
+        }
+
+        #error-message {
+            color: #dc3545;
+            background: #f8d7da;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+            font-size: 14px;
+        }
+
+        /* =========================================
+           CSS GIAO DIỆN CHÍNH (DASHBOARD & TAB)
+           ========================================= */
+        #main-dashboard {
+            display: flex;
+            gap: 25px; 
+            align-items: flex-start; 
+            min-height: 85vh;
+            display: none; /* Ẩn đi khi chưa đăng nhập */
+        }
+
+        /* 1. THANH MENU BÊN TRÁI (SIDEBAR) */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+            padding: 25px 20px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            height: calc(100vh - 40px); 
+            position: sticky; 
+            top: 20px; 
+            height: calc(100vh - 40px); 
+            position: sticky; 
+            top: 20px;
+        }
+        
+        .sidebar h2 {
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+            letter-spacing: 2px;
+            color: white;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: #d1d9e6;
+            border: none;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            text-align: left;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding-left: 25px; 
+        }
+
+        .sidebar .btn-logout {
+            position: static; 
+            width: 100%;
+            margin-top: auto; 
+            padding: 15px;
+            font-size: 16px;
+        }
+
+        /* 2. KHUNG NỘI DUNG BÊN PHẢI */
+        .main-content {
+            flex: 1; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tab-content {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Bố cục nội dung Tab */
+        header {
+            background: #1e3c72;
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        header h1 {
+            margin: 0 0 10px 0;
+            font-size: 24px;
+        }
+
+        .summary-box {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            flex: 1;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: #1e3c72;
+            font-size: 18px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        /* Lưới Bãi Đỗ Xe */
+        .parking-lot {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .slot {
+            padding: 30px 10px;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 18px;
+            border: 2px dashed #ccc;
+        }
+
+        .free { background-color: #e8f5e9; color: #2e7d32; border-color: #4caf50; }
+        .busy { background-color: #ffebee; color: #c62828; border-color: #f44336; }
+
+        /* Trạng thái cổng & Thống kê */
+        .status-gate {
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            border-radius: 8px;
+        }
+        .gate-open { background-color: #e8f5e9; color: #2e7d32; }
+        .gate-close { background-color: #ffebee; color: #c62828; }
+
+        .stat-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 5px solid #1e3c72;
+        }
+        .stat-title { font-size: 14px; color: #666; margin-bottom: 5px; }
+        .stat-value { font-size: 24px; font-weight: bold; color: #1e3c72; }
+        .stat-value.cars { color: #28a745; }
+        
+        #toast-container { 
+            position: fixed; 
+            bottom: 20px; 
+            right: 20px; 
+            z-index: 9999; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 10px; 
+        }
+        .toast { 
+            padding: 15px 25px; 
+            border-radius: 8px; 
+            color: white; 
+            font-weight: bold; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3); 
+            transform: translateX(120%); 
+            animation: slideIn 0.4s forwards, slideOut 0.4s forwards 4s; 
+        }
+        .toast.info { background: #1e3c72; }
+        .toast.success { background: #28a745; }
+        .toast.danger { background: #dc3545; border: 2px solid white; }
+        @keyframes slideIn { to { transform: translateX(0); } }
+        @keyframes slideOut { to { transform: translateX(120%); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen" class="login-container">
+        <img src="logo_login.png" alt="Logo Bãi Xe" style="width: 100px; margin-bottom: 15px; border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+        
+        <h2>Đăng Nhập Hệ Thống</h2>
+        <div id="error-message"></div>
+        <div class="form-group">
+            <label for="login-email">Tài khoản (Email)</label>
+            <input type="email" id="login-email" placeholder="Nhập email của bạn...">
+        </div>
+        <div class="form-group">
+            <label for="login-password">Mật khẩu</label>
+            <input type="password" id="login-password" placeholder="Nhập mật khẩu...">
+        </div>
+        <button class="btn-login" onclick="handleLogin()">ĐĂNG NHẬP</button>
+    </div>
+
+    <div id="main-dashboard">
+        
+        <div class="sidebar">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <img src="logo.png" alt="Logo Smart Parking" style="width: 130px; background: white; padding: 10px; border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+            </div>
+            <h2 style="text-align: center; margin-bottom: 30px;">MENU</h2>
+            <button class="tab-btn active" style="background-color: #2c539e;" onclick="openTab('tab-quan-ly', this)">Quản Lý Bãi Xe</button>
+            <button class="tab-btn" onclick="openTab('tab-thong-ke', this)">Báo Cáo & Thống Kê</button>
+            <button class="tab-btn" onclick="openTab('tab-about', this)">Về Chúng Tôi</button>
+            <button class="btn-logout" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+
+        <div class="main-content">
+
+            <div id="tab-quan-ly" class="tab-content" style="display: block;">
+                <header style="margin-bottom: 20px;">
+                    <h1>HỆ THỐNG GIÁM SÁT BÃI ĐỖ XE THÔNG MINH</h1>
+                    <div class="summary-box">Tổng chỗ trống: <span id="slots-available">4</span> / 4</div>
+                </header>
+
+                <div class="container">
+                    <div class="card">
+                        <h2>Sơ Đồ Vị Trí Đỗ Xe</h2>
+                        <div class="parking-lot">
+                            <div id="slot0" class="slot free">Ô SỐ 1<br><span id="slot0-txt">TRỐNG</span></div>
+                            <div id="slot1" class="slot free">Ô SỐ 2<br><span id="slot1-txt">TRỐNG</span></div>
+                            <div id="slot2" class="slot free">Ô SỐ 3<br><span id="slot2-txt">TRỐNG</span></div>
+                            <div id="slot3" class="slot free">Ô SỐ 4<br><span id="slot3-txt">TRỐNG</span></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2>Trạng Thái Cổng & PCCC</h2>
+                        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                            <div id="in-gate-status" class="status-gate gate-close" style="flex: 1; font-size: 14px;">CỔNG VÀO: ĐÓNG 🔴</div>
+                            <div id="out-gate-status" class="status-gate gate-close" style="flex: 1; font-size: 14px;">CỔNG RA: ĐÓNG 🔴</div>
+                        </div>
+                        <div id="fire-status" class="status-gate gate-open" style="margin-top: 20px;">PCCC: AN TOÀN</div>
+                    </div>
+                    <div class="card" style="flex: 1;">
+                        <h2>Nhật Ký Hoạt Động (Live)</h2>
+                        <div class="log-container" id="activity-log"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-thong-ke" class="tab-content" style="display: none;">
+                <div class="card">
+                    <h2>Báo Cáo Thống Kê Doanh Thu</h2>
+                    <div class="stat-box">
+                        <div class="stat-title">Số Lượt Xe Đã Phục Vụ</div>
+                        <div id="total-cars" class="stat-value cars">0 Lượt</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-title">Tổng Doanh Thu Phí Đỗ Xe</div>
+                        <div id="total-revenue" class="stat-value">0 VNĐ</div>
+                    </div>
+                    <div style="margin-top: 30px; background: var(--stat-box-bg); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <h3 style="margin-top: 0; color: #1e3c72; text-align: center; font-size: 16px;">BIỂU ĐỒ DOANH THU THEO THÁNG NĂM 2026</h3>
+                        <canvas id="revenueChart" height="120"></canvas>
+                    </div>
+                    <div style="display: flex; gap: 15px; margin-top: 20px;">
+                        <button onclick="exportExcel()" style="flex: 1; padding: 12px 20px; background: #28a745; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; font-weight: bold;">
+                            📥 TẢI EXCEL (DỮ LIỆU)
+                        </button>
+                        <button onclick="exportChartImage()" style="flex: 1; padding: 12px 20px; background: #17a2b8; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; font-weight: bold;">
+                            📸 TẢI ẢNH BIỂU ĐỒ (PNG)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-about" class="tab-content" style="display: none;">
+                <div class="card" style="padding: 40px; text-align: left; line-height: 1.6;">
+                    <div style="text-align: center; border-bottom: 2px solid #f4f6f9; padding-bottom: 25px; margin-bottom: 25px;">
+                        <h2 style="font-size: 20px; color: #555; text-transform: uppercase; margin-bottom: 8px;">
+                            Trường Đại Học Công Nghệ Kỹ Thuật TP.HCM
+                        </h2>
+                        <h3 style="font-size: 24px; color: #1e3c72; margin-bottom: 20px;">
+                            ĐỒ ÁN MÔN IOT (VẠN VẬT KẾT NỐI) - INOT231780
+                        </h3>
+                        <div style="background: #e8f5e9; border: 2px dashed #28a745; padding: 15px; border-radius: 8px; display: inline-block;">
+                            <h1 style="font-size: 22px; color: #2e7d32; margin: 0; text-transform: uppercase;">
+                                Hệ Thống Quản Lý Bãi Đỗ Xe Thông Minh<br>
+                                <span style="font-size: 18px; color: #388e3c;">Tích Hợp Giám Sát An Ninh Và Cảnh Báo Trên Nền Tảng IoT</span>
+                            </h1>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 30px; font-size: 18px;">
+                        <p><strong style="color: #1e3c72;">Giảng viên hướng dẫn:</strong> ThS. Nguyễn Thanh Nhã</p>
+                    </div>
+
+                    <h4 style="font-size: 18px; color: #1e3c72; margin-bottom: 15px; border-left: 4px solid #1e3c72; padding-left: 10px;">
+                        DANH SÁCH NHÓM SINH VIÊN THỰC HIỆN
+                    </h4>
+                    
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 16px;">
+                        <thead>
+                            <tr style="background-color: #1e3c72; color: white;">
+                                <th style="padding: 12px; border: 1px solid #ddd; text-align: center; width: 10%;">STT</th>
+                                <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Họ và Tên</th>
+                                <th style="padding: 12px; border: 1px solid #ddd; text-align: center; width: 30%;">MSSV</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 12px; border: 1px solid #ddd; text-align: center;">1</td>
+                                <td style="padding: 12px; border: 1px solid #ddd; font-weight: bold;">Nguyễn Phước Minh Triết</td>
+                                <td style="padding: 12px; border: 1px solid #ddd; text-align: center; font-weight: bold;">24110357</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 12px; border: 1px solid #ddd; text-align: center;">2</td>
+                                <td style="padding: 12px; border: 1px solid #ddd;">Thái Nhựt Huy</td>
+                                <td style="padding: 12px; border: 1px solid #ddd; text-align: center;">24110227</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 12px; border: 1px solid #ddd; text-align: center;">3</td>
+                                <td style="padding: 12px; border: 1px solid #ddd;">Dương Thành Đạt</td>
+                                <td style="padding: 12px; border: 1px solid #ddd; text-align: center;">24110191</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 12px; border: 1px solid #ddd; text-align: center;">4</td>
+                                <td style="padding: 12px; border: 1px solid #ddd;">Ngô Duy Khang</td>
+                                <td style="padding: 12px; border: 1px solid #ddd; text-align: center;">24110243</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 12px; border: 1px solid #ddd; text-align: center;">5</td>
+                                <td style="padding: 12px; border: 1px solid #ddd;">Trần Vũ Anh Khoa</td>
+                                <td style="padding: 12px; border: 1px solid #ddd; text-align: center;">24110257</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div id="toast-container"></div>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // 1. CẤU HÌNH FIREBASE
+        const firebaseConfig = {
+            apiKey : "AIzaSyCWETnULy1NFnABx7rSVdCq_guwv7n_iYo" , 
+            authDomain : "smart-parking-17f85.firebaseapp.com" , 
+            databaseURL : "https://smart-parking-17f85-default-rtdb.asia-southeast1.firebasedatabase.app" , 
+            projectId : "smart-parking-17f85" , 
+            storageBucket : "smart-parking-17f85.firebasestorage.app" , 
+            messagingSenderId : "714339501871" , 
+            appId : "1:714339501871:web:37acab037834be9dad03da" , 
+            measurementId : "G-LTMP6S2DD5" 
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 5000);
+        }
+
+        function addLog(message, color = "#28a745") {
+            const logContainer = document.getElementById('activity-log');
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('vi-VN', { hour12: false });
+            const item = document.createElement('div');
+            item.className = 'log-item';
+            item.innerHTML = `<span class="log-time">[${timeString}]</span> <span class="log-msg" style="color: ${color}">${message}</span>`;
+            logContainer.prepend(item);
+        }
+
+        // 2. LOGIC ĐĂNG NHẬP (CÓ LOADING)
+        function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-password').value;
+            const errorDiv = document.getElementById('error-message');
+            const loginBtn = document.querySelector('.btn-login');
+
+            if (email === "" || pass === "") {
+                errorDiv.style.display = 'block';
+                errorDiv.innerText = "Vui lòng nhập đầy đủ Email và Mật khẩu!";
+                return;
+            }
+
+            loginBtn.innerText = "ĐANG XỬ LÝ...";
+            loginBtn.disabled = true;        
+            loginBtn.style.opacity = "0.7";  
+
+            auth.signInWithEmailAndPassword(email, pass)
+                .then((userCredential) => {
+                    loginBtn.innerText = "ĐĂNG NHẬP";
+                    loginBtn.disabled = false;
+                    loginBtn.style.opacity = "1";
+                    errorDiv.style.display = 'none';
+                })
+                .catch((error) => {
+                    loginBtn.innerText = "ĐĂNG NHẬP";
+                    loginBtn.disabled = false;
+                    loginBtn.style.opacity = "1";
+                    errorDiv.style.display = 'block';
+                    
+                    if (error.code === 'auth/invalid-login-credentials' || 
+                        error.code === 'auth/invalid-credential' || 
+                        error.code === 'auth/wrong-password' || 
+                        error.code === 'auth/user-not-found' ||
+                        error.code === 'auth/internal-error') {
+                            errorDiv.innerText = "Email hoặc mật khẩu của bạn đã sai!";
+                    } else if (error.code === 'auth/invalid-email') {
+                        errorDiv.innerText = "Vui lòng nhập đúng định dạng Email!";
+                    } else if (error.code === 'auth/too-many-requests') {
+                        errorDiv.innerText = "Quá nhiều lần thử đăng nhập sai. Vui lòng thử lại sau.";
+                    } else {
+                        errorDiv.innerText = "Lỗi hệ thống: " + error.code;
+                    }
+                });
+        }
+
+        // 3. LOGIC ĐĂNG XUẤT
+        function handleLogout() {
+            auth.signOut().then(() => {
+                console.log("Đã đăng xuất");
+            });
+        }
+
+        // 4. THEO DÕI TRẠNG THÁI ĐĂNG NHẬP
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-dashboard').style.display = 'flex'; // Dùng flex để chia layout chuẩn
+                startListeningData(); // Gọi hàm đọc dữ liệu bãi xe 
+            } else {
+                document.getElementById('login-screen').style.display = 'block';
+                document.getElementById('main-dashboard').style.display = 'none';
+            }
+        });
+
+        // 5. LOGIC CHUYỂN TAB MENU
+        function openTab(tabId, btnElement) {
+            var tabs = document.getElementsByClassName('tab-content');
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].style.display = 'none';
+            }
+            var btns = document.getElementsByClassName('tab-btn');
+            for (var i = 0; i < btns.length; i++) {
+                btns[i].style.backgroundColor = 'transparent';
+                btns[i].classList.remove('active');
+            }
+            document.getElementById(tabId).style.display = 'block';
+            btnElement.style.backgroundColor = '#2c539e'; 
+            btnElement.classList.add('active');
+        }
+
+        // 6.1 LOGIC XUẤT EXCEL
+        function exportExcel() {
+            // Lấy dữ liệu Tổng quan
+            let cars = document.getElementById('total-cars').innerText;
+            let revenue = document.getElementById('total-revenue').innerText;
+
+            const tongQuanData = [
+                { "Mục Báo Cáo": "Tổng lượt xe đã phục vụ", "Kết Quả": cars },
+                { "Mục Báo Cáo": "Tổng doanh thu", "Kết Quả": revenue },
+                { "Mục Báo Cáo": "Thời gian xuất báo cáo", "Kết Quả": new Date().toLocaleString('vi-VN') }
+            ];
+
+            // Rút ruột dữ liệu từ Biểu đồ Chart.js
+            let chiTietData = [];
+            let chartInstance = Chart.getChart("revenueChart"); // Tìm cái biểu đồ trên web
+            if (chartInstance) {
+                let labels = chartInstance.data.labels; // Mảng 12 tháng
+                let dataValues = chartInstance.data.datasets[0].data; // Mảng tiền
+                for (let i = 0; i < 12; i++) {
+                    chiTietData.push({
+                        "Tháng Báo Cáo": labels[i],
+                        "Doanh Thu (VNĐ)": dataValues[i]
+                    });
+                }
+            }
+
+            // Tạo file Excel gồm 2 Sheet
+            const worksheet1 = XLSX.utils.json_to_sheet(tongQuanData);
+            const worksheet2 = XLSX.utils.json_to_sheet(chiTietData);
+            
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet1, "Tổng Quan");
+            XLSX.utils.book_append_sheet(workbook, worksheet2, "Chi Tiết 12 Tháng");
+            
+            // Lưu và tải về máy
+            XLSX.writeFile(workbook, "Bao_Cao_Doanh_Thu_Smart_Parking.xlsx");
+            showToast("📥 Đã tải xuống báo cáo Excel thành công!", "success");
+        }
+
+        // 6.2 LOGIC TẢI ẢNH BIỂU ĐỒ CHUYÊN NGHIỆP
+        function exportChartImage() {
+            const canvas = document.getElementById('revenueChart');
+            if (canvas) {
+                const newCanvas = document.createElement('canvas');
+                newCanvas.width = canvas.width;
+                newCanvas.height = canvas.height;
+                const ctx = newCanvas.getContext('2d');
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, newCanvas.width, newCanvas.height);
+                ctx.drawImage(canvas, 0, 0);
+
+                // Tải xuống
+                const link = document.createElement('a');
+                link.href = newCanvas.toDataURL('image/png');
+                link.download = 'Bieu_Do_Doanh_Thu_Smart_Parking.png';
+                link.click();
+                showToast("📸 Đã tải ảnh biểu đồ thành công!", "success");
+            }
+        }
+        
+        // --- 7. LOGIC LẮNG NGHE DỮ LIỆU TỪ FIREBASE ĐỂ CẬP NHẬT GIAO DIỆN ---
+        function startListeningData() {
+            console.log("Đã đăng nhập! Đang kết nối dữ liệu bãi xe...");
+        
+            let isFirstLoad = true;
+            let slotMemory = {}; 
+            let gateMemory = null;
+            let fireMemory = null;
+            let lastCarsServed = null;
+            let myRevenueChart = null;
+
+            setTimeout(() => { isFirstLoad = false; }, 2000);
+            
+            // --- BƠM DỮ LIỆU GIẢ (MOCK DATA) ĐỂ DEMO ---
+            function loadFakeHistory() {
+                const fakeLogs = [
+                    { time: "10:12:45", msg: "Hệ thống: Đã thu phí đỗ xe 5.000 ₫", color: "#28a745" },
+                    { time: "09:30:00", msg: "Ô số 2: CÓ XE VÀO", color: "#dc3545" },
+                    { time: "08:45:30", msg: "Hệ thống: Đã thu phí đỗ xe 5.000 ₫", color: "#28a745" },
+                    { time: "08:05:10", msg: "Hệ thống: Kiểm tra định kỳ PCCC an toàn", color: "#1e3c72" },
+                    { time: "07:15:22", msg: "Ô số 4: CÓ XE VÀO", color: "#dc3545" }
+                ];
+
+                const logContainer = document.getElementById('activity-log');
+                fakeLogs.forEach(log => {
+                    const item = document.createElement('div');
+                    item.className = 'log-item';
+                    item.innerHTML = `<span class="log-time">[${log.time}]</span> <span class="log-msg" style="color: ${log.color}">${log.msg}</span>`;
+                    if(logContainer) logContainer.appendChild(item); // Thêm dữ liệu giả vào cuối danh sách
+                });
+                const ctx = document.getElementById('revenueChart');
+                if(ctx) {
+                    myRevenueChart = new Chart(ctx.getContext('2d'), {   
+                        type: 'bar', 
+                        data: {
+                            labels: ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'],
+                            datasets: [{
+                                label: 'Doanh thu (VNĐ)',
+                                data: [150000, 180000, 120000, 190000, 70000, 0, 0, 0, 0, 0, 0, 0], 
+                                backgroundColor: 'rgba(30, 60, 114, 0.8)', 
+                                borderColor: '#1e3c72',
+                                borderWidth: 1,
+                                borderRadius: 4 
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: { y: { beginAtZero: true } },
+                            plugins: { legend: { display: false } } 
+                        }
+                    });
+                }
+            }
+            loadFakeHistory();
+
+            function updateAvailableSlots() {
+                let available = 0;
+                for (let i = 0; i <= 3; i++) {
+                    if (document.getElementById('slot' + i).classList.contains('free')) available++;
+                }
+                let slotAvail = document.getElementById('slots-available');
+                if(slotAvail) slotAvail.innerText = available
+            }
+
+            for (let i = 0; i <= 3; i++) {
+                db.ref('ParkingData/slots/' + i).on('value', (snapshot) => {
+                    let isFull = snapshot.val(); 
+                    let slotDiv = document.getElementById('slot' + i);
+                    let txtSpan = document.getElementById('slot' + i + '-txt');
+                    if(!slotDiv || !txtSpan) return;
+
+                    if (isFull == 1 || isFull == "1" || isFull == true) {
+                        slotDiv.className = 'slot busy'; txtSpan.innerText = 'CÓ XE';
+                        if (!isFirstLoad && slotMemory[i] === false) {
+                            showToast(`Ô số ${i+1} vừa có xe đỗ!`, 'danger');
+                            addLog(`Ô số ${i+1}: CÓ XE VÀO`, "#dc3545");
+                        }
+                        slotMemory[i] = true;
+                    } else {
+                        slotDiv.className = 'slot free'; txtSpan.innerText = 'TRỐNG';
+                        if (!isFirstLoad && slotMemory[i] === true) {
+                            showToast(`Ô số ${i+1} trống!`, 'success');
+                            addLog(`Ô số ${i+1}: XE RỜI ĐI`, "#28a745");
+                        }
+                        slotMemory[i] = false;
+                    }
+                    updateAvailableSlots();
+                });
+            }
+
+            // Lắng nghe Cổng Vào
+            db.ref('ParkingData/inGateOpen').on('value', (snapshot) => {
+                let isOpen = snapshot.val();
+                let gateDiv = document.getElementById('in-gate-status');
+                if(!gateDiv) return;
+                
+                if (isOpen == true || isOpen == "true") {
+                    gateDiv.className = 'status-gate gate-open'; gateDiv.innerText = 'CỔNG VÀO: ĐANG MỞ 🟢';
+                    if (!isFirstLoad) addLog(`Hệ thống: Mở thanh chắn CỔNG VÀO`, "#1e3c72");
+                } else {
+                    gateDiv.className = 'status-gate gate-close'; gateDiv.innerText = 'CỔNG VÀO: ĐÓNG 🔴';
+                    if (!isFirstLoad) addLog(`Hệ thống: Đóng thanh chắn CỔNG VÀO`, "#666");
+                }
+            });
+
+            // Lắng nghe Cổng Ra
+            db.ref('ParkingData/outGateOpen').on('value', (snapshot) => {
+                let isOpen = snapshot.val();
+                let gateDiv = document.getElementById('out-gate-status');
+                if(!gateDiv) return;
+                
+                if (isOpen == true || isOpen == "true") {
+                    gateDiv.className = 'status-gate gate-open'; gateDiv.innerText = 'CỔNG RA: ĐANG MỞ 🟢';
+                    if (!isFirstLoad) addLog(`Hệ thống: Mở thanh chắn CỔNG RA`, "#1e3c72");
+                } else {
+                    gateDiv.className = 'status-gate gate-close'; gateDiv.innerText = 'CỔNG RA: ĐÓNG 🔴';
+                    if (!isFirstLoad) addLog(`Hệ thống: Đóng thanh chắn CỔNG RA`, "#666");
+                }
+            });
+
+            db.ref('ParkingData/fireAlarm').on('value', (snapshot) => {
+                let isFire = snapshot.val();
+                let fireDiv = document.getElementById('fire-status');
+                if(!fireDiv) return;
+
+                if (isFire == true || isFire == "true") {
+                    fireDiv.className = 'status-gate gate-close'; 
+                    fireDiv.innerText = 'PCCC: PHÁT HIỆN CHÁY! 🔥';
+                    fireDiv.style.animation = "pulse 1s infinite"; 
+                    if (!isFirstLoad && fireMemory === false) {
+                        showToast(`CẢNH BÁO: Phát hiện cháy!`, 'danger');
+                        addLog(`BÁO ĐỘNG: HỆ THỐNG PCCC KÍCH HOẠT`, "#ff0000");
+                        
+                        alarmSound.play().catch(err => console.log("Cần click chuột!"));
+                        clearTimeout(alarmTimeout);
+                        alarmTimeout = setTimeout(() => {
+                            alarmSound.pause();
+                            alarmSound.currentTime = 0;
+                            addLog(`Hệ thống: Tự động ngắt còi sau 30s`, "#888");
+                        }, 30000);
+                    }
+                    fireMemory = true;
+                } else {
+                    fireDiv.className = 'status-gate gate-open'; 
+                    fireDiv.innerText = 'PCCC: AN TOÀN 🛡️';
+                    fireDiv.style.animation = "none";
+
+                    if (!isFirstLoad && fireMemory === true) {
+                        addLog(`Hệ thống PCCC: Đã tắt báo động`, "#28a745");
+                        // Tắt còi ngay lập tức nếu người dùng dập tắt lửa trước 30s
+                        alarmSound.pause(); 
+                        alarmSound.currentTime = 0; 
+                        clearTimeout(alarmTimeout);
+                    }
+                    fireMemory = false;
+                }
+            });
+
+            // --- 5. BẮT SỰ KIỆN DOANH THU & NHẢY BIỂU ĐỒ ---
+            let fakeTotalCars = 142;
+            let fakeTotalRev = 710000;
+
+            db.ref('ParkingData').on('value', (snapshot) => {
+                let data = snapshot.val();
+                if (data) {
+                    // Lấy số thật từ ESP32 
+                    let realCars = data.totalCarsServed || 0;
+
+                    // Nếu có sự thay đổi và không phải lần tải trang đầu tiên
+                    if (!isFirstLoad && lastCarsServed !== null) {
+                        let diff = realCars - lastCarsServed; // Tính số xe chênh lệch
+                        
+                        // CHỈ CỘNG TIỀN KHI CÓ XE MỚI (diff > 0). Lờ đi vụ ESP32 bị reset về 0.
+                        if (diff > 0) { 
+                            let tienVuaThu = diff * 5000;
+                            
+                            // Cộng dồn vào két sắt ảo trên Web
+                            fakeTotalCars += diff;
+                            fakeTotalRev += tienVuaThu;
+
+                            let tienFormatted = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(tienVuaThu);
+                            
+                            // Báo cáo Toast & Lịch sử
+                            showToast(`Nhận thanh toán: ${tienFormatted}`, 'success');
+                            addLog(`Hệ thống: Đã thu phí đỗ xe ${tienFormatted}`, "#28a745");
+
+                            // Nhảy cột biểu đồ
+                            if (myRevenueChart) {
+                                let currentMonthIndex = new Date().getMonth(); // Hiện tại là Tháng 5 (Index 4)
+                                myRevenueChart.data.datasets[0].data[currentMonthIndex] += tienVuaThu; 
+                                myRevenueChart.update(); 
+                            }
+                        }
+                    }
+
+                    // HIỂN THỊ SỐ ĐÃ CỘNG DỒN LÊN GIAO DIỆN (LUÔN TĂNG)
+                    let totalCarsEl = document.getElementById('total-cars');
+                    let totalRevEl = document.getElementById('total-revenue');
+                    if(totalCarsEl) totalCarsEl.innerText = fakeTotalCars + ' Lượt';
+                    if(totalRevEl) totalRevEl.innerText = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(fakeTotalRev);
+                    
+                    // Lưu lại số xe hiện tại của ESP32 để lần sau so sánh
+                    lastCarsServed = realCars;
+                }
+            });
+        }
+
+        // Tải sẵn 2 loại âm thanh (Ting êm ái và Còi hú khẩn cấp)
+        const tingSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
+        tingSound.volume = 0.5; 
+
+        const alarmSound = new Audio('https://assets.mixkit.co/active_storage/sfx/995/995-preview.mp3');
+        alarmSound.volume = 1.0; 
+
+        alarmSound.loop = true;
+
+        let alarmTimeout;
+
+        // Hàm hiện thông báo
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerText = message;
+            container.appendChild(toast);
+            
+            // Chỉ phát tiếng Ting Ting (tiếng hú do PCCC quản lý)
+            if (!message.toLowerCase().includes("cháy")) {
+                tingSound.play().catch(err => console.log("Cần click chuột!"));
+            }
+            setTimeout(() => { toast.remove(); }, 5000);
+        }
+
+    </script>
+</body>
+</html>

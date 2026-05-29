@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "author": "Triết Nguyễn Phước Minh",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 295.94,
+      "left": -274.7,
+      "rotate": 90,
+      "attrs": { "env": "arduino" }
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd1",
+      "top": 332.8,
+      "left": -781.6,
+      "attrs": { "pins": "i2c" }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "ultrasonic1",
+      "top": 614.9,
+      "left": -309.9,
+      "rotate": 180,
+      "attrs": { "distance": "19" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn1",
+      "top": 735.8,
+      "left": -307.2,
+      "attrs": { "color": "green", "label": "Quet The vao" }
+    },
+    { "type": "wokwi-servo", "id": "servo1", "top": 948.4, "left": -316.8, "attrs": {} },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sw1",
+      "top": -46.4,
+      "left": 816.5,
+      "rotate": 90,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "g1",
+      "top": 6,
+      "left": 819.8,
+      "attrs": { "color": "green", "label": "O so 1" }
+    },
+    { "type": "wokwi-led", "id": "r1", "top": 73.2, "left": 819.8, "attrs": { "color": "red" } },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sw2",
+      "top": 232,
+      "left": 816.5,
+      "rotate": 90,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "g2",
+      "top": 284.4,
+      "left": 810.2,
+      "attrs": { "color": "green", "label": "O so 2" }
+    },
+    { "type": "wokwi-led", "id": "r2", "top": 361.2, "left": 810.2, "attrs": { "color": "red" } },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sw3",
+      "top": 529.6,
+      "left": 826.1,
+      "rotate": 90,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "g3",
+      "top": 591.6,
+      "left": 819.8,
+      "attrs": { "color": "green", "label": "O so 3" }
+    },
+    { "type": "wokwi-led", "id": "r3", "top": 668.4, "left": 819.8, "attrs": { "color": "red" } },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sw4",
+      "top": 836.8,
+      "left": 816.5,
+      "rotate": 90,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "g4",
+      "top": 889.2,
+      "left": 819.8,
+      "attrs": { "color": "green", "label": "O so 4" }
+    },
+    { "type": "wokwi-led", "id": "r4", "top": 956.4, "left": 819.8, "attrs": { "color": "red" } },
+    { "type": "wokwi-potentiometer", "id": "pot1", "top": -250.9, "left": 278.2, "attrs": {} },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": -256.8,
+      "left": 385.8,
+      "attrs": { "volume": "0.1" }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "ultrasonic2",
+      "top": 59.1,
+      "left": -311.3,
+      "attrs": { "distance": "62" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn2",
+      "top": -13,
+      "left": -316.8,
+      "attrs": { "color": "green", "xray": "1" }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo2",
+      "top": -262,
+      "left": -304.4,
+      "rotate": 180,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_pullup1",
+      "top": 283.2,
+      "left": -29.35,
+      "rotate": 90,
+      "attrs": { "value": "10000" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_pullup2",
+      "top": 456,
+      "left": -10.15,
+      "rotate": 90,
+      "attrs": { "value": "10000" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_pullup3",
+      "top": 456,
+      "left": -38.95,
+      "rotate": 90,
+      "attrs": { "value": "10000" }
+    }
+  ],
+  "connections": [
+    [ "ultrasonic1:TRIG", "esp:5", "green", [ "v-19.2", "h-9.2", "v-9.6" ] ],
+    [ "ultrasonic1:ECHO", "esp:18", "blue", [ "v-19.2", "h10.4" ] ],
+    [ "servo1:PWM", "esp:13", "orange", [ "h-38.4", "v-691", "h76.8" ] ],
+    [ "lcd1:SDA", "esp:21", "white", [ "h-19.2", "v-67", "h336", "v172.8", "h268.8" ] ],
+    [ "lcd1:SCL", "esp:22", "white", [ "h-19.2", "v105.9", "h633.6" ] ],
+    [ "lcd1:GND", "esp:GND.1", "black", [ "h-38.4", "v-67.2", "h374.4", "h172.8" ] ],
+    [ "ultrasonic1:VCC", "esp:5V", "red", [ "v-9.6", "h-134.4", "v-297.6", "h28.8" ] ],
+    [ "servo1:V+", "esp:5V", "red", [ "h-28.8", "v-700.7", "h28.8" ] ],
+    [ "lcd1:VCC", "esp:5V", "red", [ "h-28.8", "v-67.1", "h355.2", "h134.4" ] ],
+    [ "g1:A", "esp:26", "green", [ "v9.6", "h-864", "v153.6", "h-211.2" ] ],
+    [ "r1:A", "esp:27", "orange", [ "v9.6", "h-854.4", "v96", "h-230.4" ] ],
+    [ "sw2:2", "esp:32", "cyan", [ "v0.1", "h-1017.6", "v48" ] ],
+    [ "g1:K", "esp:GND.2", "black", [ "v0" ] ],
+    [ "r1:K", "esp:GND.2", "black", [ "v0" ] ],
+    [ "g2:K", "esp:GND.2", "black", [ "v0" ] ],
+    [ "r2:K", "esp:GND.2", "black", [ "v0" ] ],
+    [ "sw3:1", "esp:GND.2", "black", [ "h-969.6", "v-86.4" ] ],
+    [ "g3:K", "esp:GND.2", "black", [ "v0" ] ],
+    [ "r3:K", "esp:GND.2", "black", [ "v0" ] ],
+    [ "g4:K", "esp:GND.2", "black", [ "v0" ] ],
+    [ "r4:K", "esp:GND.2", "black", [ "v0" ] ],
+    [ "pot1:VCC", "esp:3V3", "red", [ "v28.8", "h-375.2", "v432", "h-96" ] ],
+    [ "esp:34", "pot1:SIG", "gold", [ "v-86.25", "h124.8", "v-432", "h374.8" ] ],
+    [ "esp:12", "bz1:2", "orange", [ "v-67.05", "h220.8", "v-422.4", "h461.2" ] ],
+    [ "ultrasonic2:GND", "esp:GND.1", "black", [ "v19.2", "h-58.8" ] ],
+    [ "btn2:2.r", "esp:GND.1", "black", [ "v0.2", "h163.4", "v153.6", "h-182.4" ] ],
+    [ "servo2:PWM", "esp:14", "orange", [ "h67.2", "v403", "h-182.4" ] ],
+    [ "servo2:V+", "esp:5V", "red", [ "h57.6", "v383.9", "h-240" ] ],
+    [ "esp:GND.1", "sw2:1", "black", [ "v-115.05", "h259.2" ] ],
+    [ "pot1:GND", "esp:GND.1", "black", [ "v9.6", "h-393.6", "v345.6", "h-182.4" ] ],
+    [ "sw4:1", "esp:GND.2", "black", [ "h-912", "v-268.8", "h-48" ] ],
+    [ "ultrasonic1:GND", "esp:GND.2", "black", [ "v-19.2", "h-94.8", "v-57.6", "h192" ] ],
+    [ "btn1:1.r", "esp:35", "violet", [ "h134.6", "v-412.8", "h-86.4" ] ],
+    [ "ultrasonic2:TRIG", "esp:19", "green", [ "v9.6", "h-134.8", "v316.8", "h153.6" ] ],
+    [ "ultrasonic2:ECHO", "esp:23", "blue", [ "v9.6", "h124", "v307.2", "h-57.6" ] ],
+    [ "g1:C", "esp:GND.1", "black", [ "h-921.2", "v124.8", "h-182.4" ] ],
+    [ "r1:C", "esp:GND.1", "black", [ "h-921.2", "v57.6", "h-182.4" ] ],
+    [ "r3:C", "esp:GND.2", "black", [ "h-930.8", "v-134.4", "h-48" ] ],
+    [ "g4:C", "esp:GND.2", "black", [ "h-930.8", "v-355.2", "h-48" ] ],
+    [ "r4:C", "esp:GND.2", "black", [ "h-930.8", "v-422.4", "h-48" ] ],
+    [ "g2:C", "esp:GND.1", "black", [ "h-1094" ] ],
+    [ "btn2:1.l", "esp:VP", "violet", [ "h-38.4", "v316.8", "h192" ] ],
+    [ "sw1:2", "esp:VN", "cyan", [ "h-844.8", "v230.5", "h-144" ] ],
+    [ "g2:A", "esp:15", "green", [ "v9.6", "h-921.6", "v182.4", "h-201.6" ] ],
+    [ "esp:2", "r2:A", "orange", [ "v57.6", "h201.6", "v-96", "h912" ] ],
+    [ "r2:C", "esp:GND.2", "black", [ "h-892.4", "v134.4", "h-76.8" ] ],
+    [ "sw3:2", "esp:33", "cyan", [ "h-873.6", "v-28.7", "v-211.2", "h-163.2" ] ],
+    [ "g3:A", "esp:0", "green", [ "v9.6", "h-931.2", "v-76.8", "h-182.4" ] ],
+    [ "r3:A", "esp:4", "orange", [ "v9.6", "h-902.4", "v-192", "h-201.6" ] ],
+    [ "sw4:2", "esp:25", "cyan", [ "h-192", "v0.1", "h-662.4", "v-556.8", "h-182.4" ] ],
+    [ "g4:A", "esp:16", "green", [ "v9.6", "h-912", "v-393.6", "h-182.4" ] ],
+    [ "r4:A", "esp:17", "orange", [ "v9.6", "h-921.6", "v-451.2", "h-163.2" ] ],
+    [ "btn1:2.l", "esp:GND.2", "black", [ "h-28.8", "v-230.2", "h192" ] ],
+    [ "servo1:GND", "esp:GND.2", "black", [ "h-19.2", "v-460.8", "h192" ] ],
+    [ "g3:C", "esp:GND.2", "black", [ "h-930.8", "v-57.6", "h-48" ] ],
+    [ "r_pullup1:1", "esp:35", "#8f4814", [ "h-192" ] ],
+    [ "r_pullup1:2", "esp:3V3", "red", [ "v-1.2", "h-182.4" ] ],
+    [ "r_pullup2:1", "esp:VP", "#8f4814", [ "v-201.6", "h-182.4" ] ],
+    [ "r_pullup2:2", "esp:3V3", "red", [ "v8.4", "h-48", "v-182.4", "h-115.2" ] ],
+    [ "r_pullup3:1", "esp:VN", "#8f4814", [ "v-9.6", "v-76.8", "h-163.2" ] ],
+    [ "r_pullup3:2", "esp:3V3", "red", [ "v8.4", "h-19.2", "v-182.4", "h-115.2" ] ],
+    [ "sw1:1", "esp:GND.1", "black", [ "h-316.8", "h-585.6", "v211.2", "h-182.4" ] ],
+    [ "bz1:1", "esp:GND.1", "black", [ "v28.8", "h-499.2", "v316.8", "h-182.4" ] ]
+  ],
+  "dependencies": {}
+}
